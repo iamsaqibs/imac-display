@@ -6,7 +6,7 @@
 	<key>CFBundleIdentifier</key><string>local.imacdisplay</string>
 	<key>CFBundleName</key><string>iMacDisplay</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>1.0</string>
+	<key>CFBundleShortVersionString</key><string>0.1.0</string>
 	<key>LSMinimumSystemVersion</key><string>11.0</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSLocalNetworkUsageDescription</key><string>Receives the MacBook's screen over the cable.</string>

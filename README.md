@@ -1,21 +1,63 @@
 # iMac as a second display
 
-For an iMac that has no Target Display Mode (2014 Retina 5K and later). The MacBook creates a
-virtual display called "iMac", encodes it as HEVC and sends it over a Thunderbolt cable to the
-iMac, which shows it full screen.
+Use an old iMac as a second screen for a MacBook over a Thunderbolt cable, with nothing to buy.
+The MacBook creates a virtual display called "iMac", encodes it as HEVC and sends it down the
+cable; the iMac shows it full screen.
 
-- MacBook: `main.swift` (`send`), macOS 12.3 or later.
-- iMac on Linux: `receiver.py`, which plays the stream with mpv.
-- iMac on macOS: the same app as the MacBook ([below](#imac-running-macos-instead)).
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Sends from macOS 12.3+](https://img.shields.io/badge/sends%20from-macOS%2012.3%2B-black)
+![Shows on Linux or macOS](https://img.shields.io/badge/shows%20on-Linux%20%7C%20macOS-informational)
+
+![A demo window on the virtual iMac display](docs/screenshot.png)
+
+*A demo window on the MacBook's virtual "iMac" display, as received by `receiver.py` in a Linux
+test container.*
+
+## Status
+
+Early (v0.1.0). Tested from a MacBook Air M3 on macOS 27.3 to a Linux container that decodes in
+software. **Not yet confirmed on a real iMac:** the Thunderbolt link, automatic discovery,
+hardware decoding, and the `nmcli` and `ufw` commands below. Reports and pull requests are welcome.
+
+## Why
+
+Target Display Mode does not exist on the 2014 Retina 5K iMac or anything later, and Apple's
+AirPlay to Mac needs a 2019 or later iMac as the receiver. A 2017 iMac gets neither.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph mac[MacBook]
+    A[Virtual display] --> B[ScreenCaptureKit] --> C[HEVC encoder]
+  end
+  subgraph imac[iMac]
+    D[receiver.py] --> E[mpv, full screen]
+  end
+  C -- Thunderbolt Bridge --> D
+```
+
+The iMac reports its panel size, so the virtual display matches it.
+
+## Requirements
+
+| | |
+|---|---|
+| MacBook | macOS 12.3 or later, with Xcode or the Command Line Tools (`xcode-select --install`) |
+| iMac | Linux with `python3` and `mpv` (written for CachyOS / Arch), or macOS 11 or later |
+| Cable | Thunderbolt. A charging-only USB-C cable will not work |
+
+## Set up the MacBook
+
+    git clone https://github.com/iamsaqibs/imac-display.git
+    cd imac-display
+    ./build.sh
 
 ## Set up the iMac (CachyOS / Arch)
 
-The network and firewall commands are not yet verified on a real iMac.
-
-    sudo pacman -S --needed mpv avahi libva-utils github-cli
+    sudo pacman -S --needed git mpv avahi libva-utils
     sudo systemctl enable --now avahi-daemon
-    gh auth login                              # the repository is private
-    gh repo clone iamsaqibs/imac-display
+    git clone https://github.com/iamsaqibs/imac-display.git
 
 Plug in the Thunderbolt cable, then give its network link an address:
 
@@ -29,19 +71,15 @@ If `ufw` is on (`sudo ufw status`), let the MacBook in over the cable only:
     sudo ufw allow in on thunderbolt0 to any port 47800 proto tcp
     sudo ufw allow in on thunderbolt0 to any port 5353 proto udp
 
-## Set up the MacBook
-
-    ./build.sh
-
 ## Use
 
-1. Connect the two with a Thunderbolt cable (a charging-only USB-C cable will not work).
-   Plug it straight into the MacBook. Allow the accessory if asked.
+1. Connect the two with a Thunderbolt cable, plugged straight into the MacBook. Allow the
+   accessory if asked.
 2. iMac, from a terminal in the desktop session:
 
        ./imac-display/receiver.py
 
-3. MacBook:
+3. MacBook, from the `imac-display` folder:
 
        ./build/iMacDisplay.app/Contents/MacOS/iMacDisplay send
 
@@ -75,9 +113,9 @@ Stop: Ctrl-C on the MacBook. On the iMac, `q` closes the picture and Ctrl-C stop
 
 ## iMac running macOS instead
 
-`./build.sh`, AirDrop `build/iMacDisplay.zip` to the iMac, unzip it, then right-click the app,
-Open, Open (it is not notarized). Allow incoming connections if the firewall asks. Open it before
-running `send`. Esc quits. Needs macOS 11 or later; this build has not been run on an Intel Mac.
+Run `./build.sh` on the MacBook, AirDrop `build/iMacDisplay.zip` to the iMac, unzip it, then
+right-click the app, Open, Open (it is not notarized). Allow incoming connections if the firewall
+asks. Open it before running `send`. Esc quits. The Intel build has not been run on an Intel Mac.
 
 ## Limits
 
@@ -90,3 +128,7 @@ running `send`. Esc quits. Needs macOS 11 or later; this build has not been run 
 
     ./receiver.py --selftest
     ./build/iMacDisplay.app/Contents/MacOS/iMacDisplay selftest
+
+## License
+
+[MIT](LICENSE)
