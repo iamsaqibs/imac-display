@@ -1,4 +1,4 @@
-// iMac as a second display. MacBook: `send`. iMac: open the app (`receive`).
+// iMac as a second display. MacBook: `send`. iMac: open the app (`receive`), or run receiver.py on Linux.
 import AVFoundation
 import Cocoa
 import Network
