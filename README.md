@@ -55,7 +55,19 @@ Stop: Ctrl-C on the MacBook. On the iMac, `q` closes the picture and Ctrl-C stop
 - **The MacBook does not find the iMac:** the receiver prints a `send fe80::...%bridge0` command
   to use instead. Also check System Settings > Network > Thunderbolt Bridge on the MacBook.
 - **`thunderbolt0` never appears:** check the cable, then try booting the iMac with it plugged in.
-  If the interface has another name, pass `--interface NAME`.
+  If the interface has another name, pass `--interface NAME`. As a last resort, have Linux start
+  the controller's firmware (untested here; a reboot undoes it):
+
+      modinfo -p thunderbolt | grep start_icm     # does this kernel have the option?
+      sudo modprobe -r thunderbolt_net thunderbolt
+      sudo modprobe thunderbolt start_icm=1
+      sudo modprobe thunderbolt-net
+
+- **No Thunderbolt link at all:** run an Ethernet cable directly between the two. On the iMac, use
+  the Ethernet interface's name (`ip link`) in the `nmcli` and `ufw` commands above, and start
+  `./receiver.py --interface NAME`. On the MacBook, run `send` with the `fe80::...` address it
+  prints, but replace `%bridge0` with the Mac's Ethernet interface, for example `%en6`
+  (`networksetup -listallhardwareports`).
 - **Stutter or lag:** add `--width 3840` (then `3072`, `2560`) after `send`.
 - **Is the iMac decoding in hardware?** The receiver should print `Using hardware decoding`, and
   `vainfo | grep -i hevc` should list a profile. Without it, use `--width 2560`.

@@ -179,7 +179,7 @@ def main():
     while True:
         index = interface_index(args.interface)
         if index is None:
-            print(f"Waiting for {args.interface}: plug in the Thunderbolt cable.")
+            print(f"Waiting for {args.interface}: plug in the cable.")
             while index is None:
                 time.sleep(1)
                 index = interface_index(args.interface)
